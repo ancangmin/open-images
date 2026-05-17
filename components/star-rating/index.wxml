@@ -1,0 +1,43 @@
+<view class="star-rating">
+  <!-- 用户评分 -->
+  <view class="rating-main">
+    <view class="star-list">
+      <view
+        wx:for="{{starList}}"
+        wx:key="value"
+        class="star-item {{item.filled ? 'star-filled' : 'star-empty'}} {{disabled ? 'disabled' : ''}} {{tapAnimIndex === item.value ? 'star-tap' : ''}}"
+        style="font-size: {{size}}rpx;"
+        bindtap="onTap"
+        data-value="{{item.value}}"
+      >
+        <!-- 半星: 用 mask 方式只显示左半部分 -->
+        <view class="star-body {{item.half ? 'star-half' : ''}}" style="color: {{item.filled ? starColors[Math.ceil(value) || 0].fill : '#e0e0e0'}};">
+          <text class="star-char">★</text>
+          <view wx:if="{{item.half}}" class="star-mask" style="background: #e0e0e0;"></view>
+        </view>
+      </view>
+    </view>
+    <text wx:if="{{showText && value > 0}}" class="star-text">
+      {{starColors[Math.ceil(value) || 0].label}}
+    </text>
+  </view>
+
+  <!-- AI 建议评分对比 -->
+  <view wx:if="{{showAI && aiScore > 0}}" class="ai-rating">
+    <text class="ai-label">AI</text>
+    <view class="ai-star-list">
+      <view
+        wx:for="{{aiStarList}}"
+        wx:key="value"
+        class="star-item"
+        style="font-size: {{size - 8}}rpx;"
+      >
+        <view class="star-body {{item.half ? 'star-half' : ''}}" style="color: {{item.filled ? '#5ac8fa' : '#e0e0e0'}};">
+          <text class="star-char">★</text>
+          <view wx:if="{{item.half}}" class="star-mask" style="background: #e0e0e0;"></view>
+        </view>
+      </view>
+    </view>
+    <text class="ai-apply-btn" bindtap="onApplyAI">应用</text>
+  </view>
+</view>

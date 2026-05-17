@@ -1,0 +1,119 @@
+<view class="page page-enter">
+  <!-- Loading Skeleton -->
+  <view class="skeleton-grid" wx:if="{{loading}}">
+    <view class="skeleton-item" wx:for="{{12}}" wx:key="index">
+      <view class="skeleton skeleton-img"></view>
+    </view>
+  </view>
+
+  <!-- Stats Bar -->
+  <view class="stats-bar" wx:if="{{!loading && photos.length > 0 && !selecting}}">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.total}}</text>
+      <text class="stat-label">全部</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.rated}}</text>
+      <text class="stat-label">已评分</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.favorite}}</text>
+      <text class="stat-label">收藏</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.avgRating}}</text>
+      <text class="stat-label">均分</text>
+    </view>
+  </view>
+
+  <!-- Select Mode Header -->
+  <view class="select-header" wx:if="{{selecting}}">
+    <view class="select-info">
+      <text class="select-count">已选 {{selectedCount}} 张</text>
+    </view>
+    <view class="select-cancel" bindtap="onCancelSelect">取消</view>
+  </view>
+
+  <!-- Photo Grid -->
+  <view class="photo-grid" wx:if="{{!loading && photos.length > 0}}">
+    <view
+      wx:for="{{photos}}"
+      wx:key="id"
+      class="photo-item {{selecting && selectedIds.indexOf(item.id) !== -1 ? 'photo-selected' : ''}}"
+      bindtap="onPhotoTap"
+      bindlongpress="onLongPress"
+      data-id="{{item.id}}"
+      hover-class="photo-hover"
+    >
+      <image src="{{item.thumbnail}}" mode="aspectFill" style="width: 100%; height: 100%;" />
+      <!-- Normal overlays -->
+      <view class="photo-overlay" wx:if="{{!selecting && (item.rating > 0 || item.favorite)}}">
+        <text class="rating-badge" wx:if="{{item.rating > 0}}">&#9733;{{item.rating}}</text>
+        <text class="favorite-badge" wx:if="{{item.favorite}}">&#9829;</text>
+      </view>
+      <!-- Select overlay -->
+      <view class="select-overlay" wx:if="{{selecting}}">
+        <view class="select-checkbox {{selectedIds.indexOf(item.id) !== -1 ? 'checked' : ''}}">
+          <text wx:if="{{selectedIds.indexOf(item.id) !== -1}}" class="check-mark">&#10003;</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Empty State -->
+  <view class="empty-state" wx:elif="{{!loading}}">
+    <view class="empty-icon">&#128247;</view>
+    <view class="empty-text">还没有照片</view>
+    <view class="empty-subtext">长按图片可进入多选模式</view>
+    <view class="empty-subtext">点击下方按钮导入照片</view>
+    <view class="import-btn" bindtap="onAddPhoto">导入照片</view>
+  </view>
+
+  <!-- Batch Action Bar -->
+  <view class="batch-bar" wx:if="{{selecting && selectedCount > 0}}">
+    <view class="batch-actions">
+      <!-- Quick Rate -->
+      <view class="batch-item" wx:for="{{[1,2,3,4,5]}}" wx:key="index" bindtap="onBatchRate" data-value="{{item}}">
+        <text class="batch-icon">&#9733;</text>
+        <text class="batch-label">{{item}}</text>
+      </view>
+      <!-- Tag -->
+      <view class="batch-item" bindtap="onBatchTag">
+        <text class="batch-icon">&#9872;</text>
+        <text class="batch-label">标签</text>
+      </view>
+      <!-- Delete -->
+      <view class="batch-item batch-delete" bindtap="onBatchDelete">
+        <text class="batch-icon">&#128465;</text>
+        <text class="batch-label">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- FAB Button (hidden in select mode) -->
+  <view class="fab-button {{selecting ? 'fab-hidden' : ''}}" bindtap="onAddPhoto" hover-class="fab-hover">
+    <text style="line-height: 1;">+</text>
+  </view>
+
+  <!-- Batch Tag Picker Overlay -->
+  <view class="tag-overlay" wx:if="{{showBatchTagPicker}}" bindtap="onHideBatchTagPicker">
+    <view class="tag-picker" catchtap="">
+      <view class="picker-header">
+        <text class="picker-title">批量设置标签</text>
+        <text class="picker-close" bindtap="onHideBatchTagPicker">✕</text>
+      </view>
+      <view class="picker-list">
+        <view
+          wx:for="{{tagDefs}}"
+          wx:key="id"
+          class="picker-item"
+          bindtap="onBatchTagSelect"
+          data-tagname="{{item.name}}"
+        >
+          <text class="picker-icon">{{item.icon}}</text>
+          <text class="picker-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

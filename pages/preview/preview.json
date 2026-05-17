@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "预览",
+  "usingComponents": {
+    "star-rating": "../../components/star-rating/index"
+  }
+}

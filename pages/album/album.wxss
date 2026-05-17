@@ -1,0 +1,148 @@
+.page { min-height: 100vh; background: #f5f5f5; padding-bottom: 40rpx; }
+
+/* ====== 相册列表 ====== */
+.album-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24rpx 16rpx;
+}
+.header-title { font-size: 36rpx; font-weight: 700; color: #1a1a1a; }
+.create-btn {
+  padding: 12rpx 24rpx; background: #3a7bd5; color: #fff;
+  border-radius: 32rpx; font-size: 26rpx;
+}
+
+.album-grid {
+  display: flex; flex-direction: row; flex-wrap: wrap; padding: 0 8rpx;
+}
+.album-card {
+  width: calc(50% - 16rpx); margin: 8rpx;
+  background: #fff; border-radius: 16rpx;
+  overflow: hidden; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+  position: relative;
+}
+.card-hover { opacity: 0.95; }
+
+.album-cover {
+  width: 100%; height: 200rpx;
+  overflow: hidden;
+}
+.cover-placeholder {
+  background: linear-gradient(135deg, #e8e8e8, #d0d0d0);
+  display: flex; align-items: center; justify-content: center;
+}
+.cover-icon { font-size: 60rpx; opacity: 0.4; }
+
+.album-info { padding: 16rpx; }
+.album-name { font-size: 28rpx; font-weight: 600; color: #1a1a1a; display: block; }
+.album-meta { font-size: 22rpx; color: #999; margin-top: 4rpx; display: block; }
+
+.album-actions {
+  position: absolute; top: 8rpx; right: 8rpx;
+  display: flex; flex-direction: row; gap: 8rpx;
+}
+.action-btn {
+  width: 44rpx; height: 44rpx; border-radius: 50%;
+  background: rgba(0,0,0,0.35);
+  color: #fff; font-size: 24rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.action-btn.delete { background: rgba(255,59,48,0.7); }
+
+/* ====== 相册详情 ====== */
+.detail-header {
+  display: flex; align-items: center;
+  padding: 20rpx 16rpx; background: #fff;
+  border-bottom: 2rpx solid #f0f0f0;
+  position: sticky; top: 0; z-index: 10;
+}
+.back-btn {
+  width: 48rpx; height: 48rpx; display: flex; align-items: center;
+  margin-right: 16rpx;
+}
+.back-btn text { font-size: 36rpx; color: #333; }
+.detail-info { flex: 1; }
+.detail-name { font-size: 32rpx; font-weight: 700; color: #1a1a1a; display: block; }
+.detail-count { font-size: 22rpx; color: #999; margin-top: 2rpx; display: block; }
+.search-btn {
+  font-size: 36rpx; padding: 8rpx; width: 48rpx; text-align: center;
+}
+
+/* Search */
+.search-bar {
+  display: flex; align-items: center;
+  margin: 12rpx 16rpx; padding: 8rpx 20rpx;
+  background: #fff; border-radius: 32rpx;
+  border: 2rpx solid #e0e0e0;
+}
+.search-input { flex: 1; font-size: 26rpx; height: 60rpx; }
+.search-clear {
+  font-size: 28rpx; color: #999; padding: 8rpx;
+  margin-left: 8rpx;
+}
+
+.search-results {
+  background: #fff; margin: 0 16rpx 16rpx;
+  border-radius: 16rpx; overflow: hidden;
+}
+.search-item {
+  display: flex; align-items: center;
+  padding: 12rpx 16rpx; border-bottom: 2rpx solid #f5f5f5;
+}
+.search-item:last-child { border-bottom: none; }
+.search-item:active { background: #f9f9f9; }
+.search-thumb {
+  width: 80rpx; height: 80rpx; border-radius: 8rpx; margin-right: 16rpx;
+}
+.search-info { flex: 1; }
+.search-name { font-size: 24rpx; color: #333; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-date { font-size: 20rpx; color: #999; margin-top: 4rpx; display: block; }
+
+/* Photo grid in detail */
+.detail-grid { padding: 0 14rpx; }
+.photo-grid {
+  display: flex; flex-direction: row; flex-wrap: wrap;
+}
+.photo-item {
+  width: 33.33%; height: 230rpx; padding: 2rpx;
+  box-sizing: border-box; position: relative; overflow: hidden;
+}
+.photo-item image { width: 100%; height: 100%; border-radius: 4rpx; }
+.photo-hover { opacity: 0.85; }
+.photo-overlay {
+  position: absolute; bottom: 4rpx; left: 4rpx; right: 4rpx; padding: 4rpx 8rpx;
+}
+.rating-badge {
+  font-size: 20rpx; color: #ff9500; background: rgba(0,0,0,0.5);
+  padding: 2rpx 10rpx; border-radius: 12rpx;
+}
+
+/* ====== 通用 ====== */
+.empty-state {
+  padding: 160rpx 0; text-align: center;
+}
+.empty-icon { font-size: 80rpx; opacity: 0.3; margin-bottom: 16rpx; display: block; }
+.empty-text { font-size: 30rpx; color: #666; display: block; }
+.empty-subtext { font-size: 24rpx; color: #bbb; margin-top: 8rpx; display: block; }
+
+/* Dialog */
+.dialog-mask {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); display: flex;
+  align-items: center; justify-content: center; z-index: 999;
+}
+.dialog {
+  width: 560rpx; background: #fff; border-radius: 24rpx;
+  padding: 40rpx;
+}
+.dialog-title { font-size: 32rpx; font-weight: 600; display: block; margin-bottom: 24rpx; }
+.dialog-input {
+  width: 100%; height: 72rpx; border: 2rpx solid #ddd;
+  border-radius: 12rpx; padding: 0 20rpx; font-size: 28rpx;
+  box-sizing: border-box;
+}
+.dialog-actions {
+  display: flex; justify-content: flex-end; margin-top: 32rpx; gap: 16rpx;
+}
+.dialog-btn { padding: 16rpx 32rpx; border-radius: 12rpx; font-size: 28rpx; }
+.dialog-btn.cancel { color: #666; }
+.dialog-btn.confirm { background: #3a7bd5; color: #fff; }

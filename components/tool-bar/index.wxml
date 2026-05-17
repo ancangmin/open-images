@@ -1,0 +1,11 @@
+<view class="tool-bar" style="background: {{background}};">
+  <view
+    wx:for="{{items}}" wx:key="id"
+    class="tool-item {{item.id === activeId ? 'active' : ''}}"
+    bindtap="onItemTap"
+    data-id="{{item.id}}"
+  >
+    <text class="tool-icon" style="color: {{item.id === activeId ? activeColor : color}};">{{item.icon}}</text>
+    <text class="tool-text" style="color: {{item.id === activeId ? activeColor : color}};">{{item.text}}</text>
+  </view>
+</view>

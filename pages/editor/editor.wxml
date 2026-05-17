@@ -1,0 +1,140 @@
+<view class="page">
+  <!-- Top Bar -->
+  <view class="top-bar" wx:if="{{imagePath}}">
+    <view class="top-btn" bindtap="onCancel">重置</view>
+    <view class="top-center">
+      <text class="top-btn undo" wx:if="{{canUndo}}" bindtap="onUndo">↩</text>
+      <text class="top-title">编辑</text>
+      <text class="top-btn redo" wx:if="{{canRedo}}" bindtap="onRedo">↪</text>
+    </view>
+    <view class="top-btn save" bindtap="onSave">保存</view>
+  </view>
+
+  <!-- Canvas Area -->
+  <view class="canvas-area" catchtouchstart="onCanvasTouchStart" catchtouchmove="onCanvasTouchMove" catchtouchend="onCanvasTouchEnd">
+    <block wx:if="{{imagePath}}">
+      <canvas id="editorCanvas" type="2d" style="width: 100%; height: 100%;"></canvas>
+    </block>
+    <view class="empty-editor" wx:else>
+      <view class="empty-icon">&#128248;</view>
+      <text class="empty-text">选择一张照片开始编辑</text>
+      <view class="select-btn" bindtap="onSelectImage">选择照片</view>
+    </view>
+  </view>
+
+  <!-- Tool Panel (slides up when tool is active) -->
+  <view class="tool-panel {{activeTool ? 'active' : ''}}" wx:if="{{imagePath}}">
+
+    <!-- Filter Panel -->
+    <block wx:if="{{activeTool === 'filter'}}">
+      <view class="panel-header">
+        <text class="panel-title">滤镜</text>
+      </view>
+      <scroll-view scroll-x class="filter-scroll">
+        <view class="filter-list">
+          <view wx:for="{{presetFilters}}" wx:key="name"
+            class="filter-item {{activePreset === item.name ? 'active' : ''}}"
+            bindtap="onPresetTap" data-name="{{item.name}}">
+            <view class="filter-preview">{{item.icon}}</view>
+            <text class="filter-label">{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </block>
+
+    <!-- Adjust Panel -->
+    <block wx:if="{{activeTool === 'adjust'}}">
+      <view class="panel-header">
+        <text class="panel-title">调色</text>
+        <text class="panel-reset" bindtap="onResetAdjust">重置</text>
+      </view>
+      <scroll-view scroll-y class="adjust-scroll">
+        <view class="adjust-list">
+          <view wx:for="{{adjustParams}}" wx:key="id" class="adjust-item">
+            <slider-bar
+              label="{{item.label}}"
+              min="{{item.min}}" max="{{item.max}}" value="{{adjustValues[item.id] || item.default}}"
+              bindchange="onAdjustChange" data-param="{{item.id}}"
+            />
+          </view>
+        </view>
+      </scroll-view>
+    </block>
+
+    <!-- Crop Panel -->
+    <block wx:if="{{activeTool === 'crop'}}">
+      <view class="panel-header">
+        <text class="panel-title">裁剪</text>
+      </view>
+      <scroll-view scroll-x class="crop-scroll">
+        <view class="crop-ratio-list">
+          <view wx:for="{{cropRatios}}" wx:key="id"
+            class="crop-ratio-item {{activeCropRatio === id ? 'active' : ''}}"
+            bindtap="onCropRatioSelect" data-id="{{id}}">
+            <text class="crop-ratio-label">{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="crop-actions">
+        <view class="crop-btn" bindtap="onApplyCrop">应用裁剪</view>
+        <view class="crop-rotate-group">
+          <text class="crop-rotate-btn" bindtap="onRotate" data-deg="90">↻ 90°</text>
+          <text class="crop-rotate-btn" bindtap="onRotate" data-deg="270">↺ 90°</text>
+          <text class="crop-rotate-btn" bindtap="onRotate" data-deg="180">↻ 180°</text>
+        </view>
+        <view class="crop-flip-group">
+          <text class="crop-rotate-btn" bindtap="onFlip" data-dir="h">⇔ 水平</text>
+          <text class="crop-rotate-btn" bindtap="onFlip" data-dir="v">⇕ 垂直</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- Text Panel -->
+    <block wx:if="{{activeTool === 'text'}}">
+      <view class="panel-header">
+        <text class="panel-title">文字</text>
+      </view>
+      <view class="text-editor">
+        <input class="text-input" placeholder="输入文字" value="{{textContent}}" bindinput="onTextInput" maxlength="30" />
+        <view class="text-options">
+          <picker mode="color" bindchange="onTextColorChange">
+            <view class="text-color-picker" style="background: {{textColor}};"></view>
+          </picker>
+          <text class="text-size-label">大小</text>
+          <slider min="20" max="120" value="{{textFontSize}}" bindchange="onTextFontSizeChange" style="flex:1;" />
+        </view>
+        <view class="text-add-btn" bindtap="onAddText">添加文字</view>
+      </view>
+    </block>
+
+    <!-- Doodle Panel -->
+    <block wx:if="{{activeTool === 'doodle'}}">
+      <view class="panel-header">
+        <text class="panel-title">涂鸦</text>
+      </view>
+      <view class="doodle-tools">
+        <view class="doodle-mode-select">
+          <text class="doodle-mode {{doodleMode === 'pen' ? 'active' : ''}}" bindtap="onDoodleModeChange" data-mode="pen">画笔</text>
+          <text class="doodle-mode {{doodleMode === 'mosaic' ? 'active' : ''}}" bindtap="onDoodleModeChange" data-mode="mosaic">马赛克</text>
+        </view>
+        <view class="doodle-options" wx:if="{{doodleMode === 'pen'}}">
+          <picker mode="color" bindchange="onBrushColorChange">
+            <view class="doodle-color" style="background: {{brushColor}};"></view>
+          </picker>
+          <text class="doodle-size-label">粗细 {{brushSize}}</text>
+          <slider min="2" max="30" value="{{brushSize}}" bindchange="onBrushSizeChange" style="flex:1;" />
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- Bottom Tool Bar -->
+  <view class="editor-tools" wx:if="{{imagePath}}">
+    <view wx:for="{{tools}}" wx:key="id"
+      class="tool-btn {{item.id === activeTool ? 'active' : ''}}"
+      bindtap="onToolSelect" data-id="{{item.id}}">
+      <text class="tool-icon">{{item.icon}}</text>
+      <text class="tool-label">{{item.text}}</text>
+    </view>
+  </view>
+</view>

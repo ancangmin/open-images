@@ -1,0 +1,13 @@
+<view class="slider-bar">
+  <view class="slider-header" wx:if="{{label}}">
+    <text class="slider-label">{{label}}</text>
+    <text class="slider-value" wx:if="{{showValue}}">{{value}}{{unit}}</text>
+  </view>
+  <slider
+    min="{{min}}" max="{{max}}" value="{{value}}" step="{{step}}"
+    bindchange="onSliderChange"
+    activeColor="#3a7bd5"
+    block-size="32"
+    block-color="#ffffff"
+  />
+</view>

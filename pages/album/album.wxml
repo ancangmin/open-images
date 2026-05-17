@@ -1,0 +1,132 @@
+<view class="page page-enter">
+  <!-- ====== 相册详情模式 ====== -->
+  <block wx:if="{{albumDetail}}">
+    <!-- Detail Header -->
+    <view class="detail-header">
+      <view class="back-btn" bindtap="onBackToList">
+        <text>&#8592;</text>
+      </view>
+      <view class="detail-info">
+        <text class="detail-name">{{albumDetail.name}}</text>
+        <text class="detail-count">{{albumPhotos.length}} 张照片</text>
+      </view>
+      <view class="search-btn" bindtap="onToggleSearch">🔍</view>
+    </view>
+
+    <!-- Search Bar -->
+    <view class="search-bar" wx:if="{{showSearch}}">
+      <input
+        class="search-input"
+        placeholder="搜索照片..."
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        focus
+      />
+      <text class="search-clear" wx:if="{{searchKeyword}}" bindtap="onSearchClear">✕</text>
+    </view>
+
+    <!-- Search Results -->
+    <view class="search-results" wx:if="{{searchKeyword && searchResults.length > 0}}">
+      <view
+        wx:for="{{searchResults}}"
+        wx:key="id"
+        class="search-item"
+        bindtap="onPhotoTap"
+        data-id="{{item.id}}"
+      >
+        <image src="{{item.thumbnail}}" mode="aspectFill" class="search-thumb" />
+        <view class="search-info">
+          <text class="search-name">{{item.id}}</text>
+          <text class="search-date">{{item.rating > 0 ? '⭐' + item.rating : '未评分'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Empty Search -->
+    <view class="empty-state" wx:elif="{{searchKeyword && searchResults.length === 0}}">
+      <text class="empty-text">未找到匹配的照片</text>
+    </view>
+
+    <!-- Photo Grid -->
+    <view class="detail-grid" wx:if="{{!searchKeyword}}">
+      <view class="photo-grid" wx:if="{{albumPhotos.length > 0}}">
+        <view
+          wx:for="{{albumPhotos}}"
+          wx:key="id"
+          class="photo-item"
+          bindtap="onPhotoTap"
+          data-id="{{item.id}}"
+          hover-class="photo-hover"
+        >
+          <image src="{{item.thumbnail}}" mode="aspectFill" style="width: 100%; height: 100%;" />
+          <view class="photo-overlay" wx:if="{{item.rating > 0}}">
+            <text class="rating-badge">&#9733;{{item.rating}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="empty-state" wx:else>
+        <text class="empty-text">相册为空</text>
+        <text class="empty-subtext">从首页导入照片后归类到此相册</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ====== 相册列表模式 ====== -->
+  <block wx:else>
+    <!-- Header -->
+    <view class="album-header">
+      <text class="header-title">我的相册</text>
+      <view class="create-btn" bindtap="showCreate">+ 创建相册</view>
+    </view>
+
+    <!-- Album Grid -->
+    <view class="album-grid" wx:if="{{albums.length > 0}}">
+      <view
+        wx:for="{{albums}}"
+        wx:key="id"
+        class="album-card"
+        bindtap="onAlbumTap"
+        data-id="{{item.id}}"
+        hover-class="card-hover"
+      >
+        <view class="album-cover {{item.coverId ? '' : 'cover-placeholder'}}">
+          <text wx:if="{{!item.coverId}}" class="cover-icon">&#128247;</text>
+        </view>
+        <view class="album-info">
+          <text class="album-name">{{item.name}}</text>
+          <text class="album-meta">{{item.photoCount}} 张照片</text>
+        </view>
+        <view class="album-actions">
+          <text class="action-btn" bindtap="onEditAlbum" data-id="{{item.id}}" catchtap>✎</text>
+          <text class="action-btn delete" bindtap="onDeleteAlbum" data-id="{{item.id}}" catchtap>✕</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Empty State -->
+    <view class="empty-state" wx:else>
+      <view class="empty-icon">&#128193;</view>
+      <text class="empty-text">还没有相册</text>
+      <text class="empty-subtext">点击上方按钮创建相册</text>
+    </view>
+  </block>
+
+  <!-- Create/Edit Dialog -->
+  <view class="dialog-mask" wx:if="{{showCreateDialog}}" bindtap="hideCreate">
+    <view class="dialog" catchtap>
+      <text class="dialog-title">{{editingAlbum ? '重命名相册' : '创建相册'}}</text>
+      <input
+        class="dialog-input"
+        placeholder="输入相册名称"
+        value="{{newAlbumName}}"
+        bindinput="onNameInput"
+        maxlength="20"
+        focus="{{!editingAlbum}}"
+      />
+      <view class="dialog-actions">
+        <text class="dialog-btn cancel" bindtap="hideCreate">取消</text>
+        <text class="dialog-btn confirm" bindtap="onConfirmCreate">{{editingAlbum ? '保存' : '创建'}}</text>
+      </view>
+    </view>
+  </view>
+</view>

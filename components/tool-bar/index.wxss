@@ -1,0 +1,15 @@
+.tool-bar {
+  display: flex; flex-direction: row;
+  padding: 16rpx 0;
+  border-top: 1rpx solid #eee;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.tool-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 8rpx 0;
+}
+.tool-icon { font-size: 44rpx; margin-bottom: 4rpx; }
+.tool-text { font-size: 20rpx; }
+.tool-item.active .tool-text { font-weight: 600; }

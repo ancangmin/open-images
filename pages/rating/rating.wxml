@@ -1,0 +1,177 @@
+<view class="page page-enter">
+  <!-- Loading Skeleton -->
+  <view class="skeleton-page" wx:if="{{loading}}">
+    <view class="skeleton skeleton-card"></view>
+    <view class="skeleton skeleton-dist"></view>
+    <view class="skeleton-grid">
+      <view class="skeleton-item" wx:for="{{9}}" wx:key="index">
+        <view class="skeleton skeleton-img"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Stats Card -->
+  <view class="stats-card" wx:elif="{{stats}}">
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-num">{{stats.total}}</text>
+        <text class="stat-lbl">全部</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.rated}}</text>
+        <text class="stat-lbl">已评分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.unrated}}</text>
+        <text class="stat-lbl">未评分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{stats.avgRating}}</text>
+        <text class="stat-lbl">均分</text>
+      </view>
+    </view>
+    <!-- AI Stats -->
+    <view class="ai-stats-row" wx:if="{{aiStats.totalWithAI > 0}}">
+      <view class="ai-stat">
+        <text class="ai-stat-icon">🤖</text>
+        <text class="ai-stat-label">AI 已评 {{aiStats.totalWithAI}} 张</text>
+      </view>
+      <view class="ai-stat">
+        <text class="ai-stat-icon">📊</text>
+        <text class="ai-stat-label">AI 均分 {{aiAvgScore}}</text>
+      </view>
+      <view class="ai-stat" wx:if="{{avgDeviation !== null}}">
+        <text class="ai-stat-icon">📏</text>
+        <text class="ai-stat-label">偏差 {{avgDeviation}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Distribution Bars -->
+  <view class="distribution">
+    <view class="dist-header">
+      <text class="dist-title">评分分布</text>
+    </view>
+    <view class="dist-list">
+      <view class="dist-row" wx:for="{{filterOptions}}" wx:key="value" wx:if="{{item.value > 0}}">
+        <text class="dist-label">{{item.value}}星</text>
+        <view class="dist-bar-bg">
+          <view class="dist-bar-fill" style="width: {{getDistPercent(distribution[item.value])}}%;"></view>
+        </view>
+        <text class="dist-count">{{distribution[item.value]}}</text>
+      </view>
+      <view class="dist-row">
+        <text class="dist-label">未评</text>
+        <view class="dist-bar-bg">
+          <view class="dist-bar-fill dist-bar-unrated" style="width: {{getDistPercent(distribution[0])}}%;"></view>
+        </view>
+        <text class="dist-count">{{distribution[0]}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Filter + Sort Bar -->
+  <view class="action-bar">
+    <scroll-view scroll-x class="filter-scroll" enable-flex>
+      <view
+        wx:for="{{filterOptions}}"
+        wx:key="value"
+        class="filter-pill {{selectedFilter === item.value ? 'active' : ''}}"
+        bindtap="onFilterChange"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </scroll-view>
+    <view class="sort-btn" bindtap="onShowSortPicker">
+      <text>{{getSortLabel()}}</text>
+      <text class="sort-arrow">▼</text>
+    </view>
+  </view>
+
+  <!-- Tag Filter -->
+  <view class="tag-filter-bar" wx:if="{{tagDefs.length > 0}}">
+    <scroll-view scroll-x class="tag-scroll" enable-flex>
+      <view
+        class="tag-pill {{selectedTag === '' ? 'active' : ''}}"
+        bindtap="onTagFilterChange"
+        data-tagname=""
+      >全部</view>
+      <view
+        wx:for="{{tagDefs}}"
+        wx:key="id"
+        class="tag-pill {{selectedTag === item.name ? 'active' : ''}}"
+        style="{{selectedTag === item.name ? 'background: ' + item.color + '20; border-color: ' + item.color + '; color: ' + item.color : ''}}"
+        bindtap="onTagFilterChange"
+        data-tagname="{{item.name}}"
+      >
+        <text class="tag-pill-icon">{{item.icon}}</text>
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Photo Grid -->
+  <view class="photo-grid" wx:if="{{photos.length > 0}}">
+    <view
+      wx:for="{{photos}}"
+      wx:key="id"
+      class="photo-item"
+      bindtap="onPhotoTap"
+      data-id="{{item.id}}"
+      hover-class="photo-hover"
+    >
+      <image src="{{item.thumbnail}}" mode="aspectFill" style="width: 100%; height: 100%;" />
+      <view class="photo-overlay">
+        <text class="rating-badge" wx:if="{{item.rating > 0}}">&#9733;{{item.rating}}</text>
+        <text class="ai-badge" wx:elif="{{item.aiScore > 0}}">AI {{item.aiScore}}</text>
+      </view>
+      <!-- Tag indicators -->
+      <view class="tag-indicators" wx:if="{{item.tags && item.tags.length > 0}}">
+        <text class="tag-dot" wx:for="{{item.tags.slice(0, 2)}}" wx:key="index">●</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Empty State -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">&#9733;</view>
+    <view class="empty-text">
+      {{selectedFilter > 0 ? '暂无 ' + selectedFilter + ' 星照片' : ''}}
+      {{selectedFilter === -1 ? '暂无未评分照片' : ''}}
+      {{selectedFilter === 0 && selectedTag ? '暂无该标签照片' : ''}}
+      {{selectedFilter === 0 && !selectedTag ? '暂无照片' : ''}}
+    </view>
+  </view>
+
+  <!-- Sort Picker -->
+  <view class="sort-overlay" wx:if="{{showSortPicker}}" bindtap="onHideSortPicker">
+    <view class="sort-picker" catchtap="">
+      <view class="picker-header">
+        <text class="picker-title">排序方式</text>
+        <text class="picker-close" bindtap="onHideSortPicker">✕</text>
+      </view>
+      <view class="sort-options">
+        <view
+          wx:for="{{sortOptions}}"
+          wx:key="value"
+          class="sort-option"
+          bindtap="onSortChange"
+          data-value="{{item.value}},desc"
+        >
+          <text class="sort-option-label {{sortBy === item.value ? 'active' : ''}}">{{item.label}}</text>
+          <text class="sort-arrow {{sortBy === item.value && sortOrder === 'desc' ? 'active-arrow' : ''}}">▼</text>
+        </view>
+        <!-- Ascending variants -->
+        <view
+          wx:for="{{sortOptions}}"
+          wx:key="value"
+          class="sort-option"
+          bindtap="onSortChange"
+          data-value="{{item.value}},asc"
+        >
+          <text class="sort-option-label {{sortBy === item.value ? 'active' : ''}}">{{item.label}}</text>
+          <text class="sort-arrow {{sortBy === item.value && sortOrder === 'asc' ? 'active-arrow' : ''}}">▲</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

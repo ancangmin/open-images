@@ -1,0 +1,4 @@
+.slider-bar { padding: 16rpx 0; }
+.slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.slider-label { font-size: 26rpx; color: #333; }
+.slider-value { font-size: 24rpx; color: #999; }
