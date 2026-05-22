@@ -93,7 +93,7 @@ export const useEditorStore = defineStore('editor', () => {
 
   function resetFilter(key: keyof FilterState) {
     if (key in DEFAULT_FILTERS) {
-      (filters as any)[key] = (DEFAULT_FILTERS as any)[key];
+      filters[key] = DEFAULT_FILTERS[key];
     }
   }
 

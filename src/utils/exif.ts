@@ -161,7 +161,7 @@ function extractExifTags(
       // ASCII string
       const bytes = value instanceof Uint8Array ? value : new Uint8Array([value & 0xFF]);
       const str = new TextDecoder().decode(bytes).replace(/\0+$/, '');
-      (result as any)[key] = str;
+      (result as Record<string, string>)[key] = str;
     } else if (type === 3 || type === 4) {
       const num = typeof value === 'number' ? value : 0;
       if (tag === 0x8827) {
@@ -182,7 +182,7 @@ function extractExifTags(
       } else if (tag === 0x9204) {
         result.exposureBias = `${num > 0 ? '+' : ''}${num}`;
       } else {
-        (result as any)[key] = String(num);
+        (result as Record<string, string>)[key] = String(num);
       }
     } else if (type === 5) {
       // Rational

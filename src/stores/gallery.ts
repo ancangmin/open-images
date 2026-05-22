@@ -59,13 +59,14 @@ export const useGalleryStore = defineStore('gallery', () => {
           ...p,
           src: convertFileSrc(p.path),
           rating: p.rating ?? 0,
-          flag: (p.flag as any) ?? 'none',
+          flag: p.flag ?? 'none',
           qualityIssues,
-          diagnosticStatus: (p.diagnostic_status as any) ?? 'pending'
+          diagnosticStatus: p.diagnostic_status ?? 'pending'
         };
       });
-    } catch (err: any) {
-      alert(`🚨 载入照片库失败: ${err.message || err}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      alert(`🚨 载入照片库失败: ${msg}`);
     }
   }
 
@@ -99,8 +100,9 @@ export const useGalleryStore = defineStore('gallery', () => {
       
       // 导入完成后自动在后台并发运行相册质量缺陷诊断评估
       runAutoDiagnostics();
-    } catch (err: any) {
-      alert(`🚨 导入文件夹时出错！\n错误信息: ${err.message || err}\n错误详情: ${JSON.stringify(err)}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      alert(`🚨 导入文件夹时出错！\n错误信息: ${msg}\n错误详情: ${JSON.stringify(err)}`);
       console.error("Import error:", err);
     }
   }
@@ -174,7 +176,7 @@ export const useGalleryStore = defineStore('gallery', () => {
       try {
         // 1. 先删除数据库记录（级联清除 tags/edit_history），DB 回滚比文件回滚安全
         await deletePhotoFromDB(id);
-      } catch (dbErr: any) {
+      } catch (dbErr: unknown) {
         failCount++;
         errors.push(`${img.filename}: 数据库删除失败`);
         console.error(`Failed to delete DB record for ${img.path}:`, dbErr);
@@ -185,9 +187,10 @@ export const useGalleryStore = defineStore('gallery', () => {
         // 2. 再物理删除磁盘文件
         await invoke('delete_photo_file', { path: img.path });
         successCount++;
-      } catch (fsErr: any) {
+      } catch (fsErr: unknown) {
         // 物理删除失败时 DB 已删，记录错误但不回滚（下次导入会重新入库）
-        errors.push(`${img.filename}: 磁盘文件删除失败 (${fsErr.message || fsErr})`);
+        const msg = fsErr instanceof Error ? fsErr.message : String(fsErr);
+        errors.push(`${img.filename}: 磁盘文件删除失败 (${msg})`);
         console.error(`Failed to physically delete file at ${img.path}:`, fsErr);
       }
     }

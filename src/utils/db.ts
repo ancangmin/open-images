@@ -65,7 +65,7 @@ export async function initDB(): Promise<Database> {
       ]) {
         try {
           await db.execute(`ALTER TABLE photos ADD COLUMN ${col}`);
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (!String(err).includes('duplicate column name')) {
             console.error(`Failed to add column ${col}:`, err);
           }
@@ -106,7 +106,7 @@ export async function initDB(): Promise<Database> {
       for (const [table, col] of altCols) {
         try {
           await db.execute(`ALTER TABLE ${table} ADD COLUMN ${col}`);
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (!String(err).includes('duplicate column name')) {
             console.error(`Failed to add column ${table}.${col}:`, err);
           }
@@ -161,7 +161,7 @@ export interface RecipeRecord {
 // 1. 获取所有图片（附带最高置信度 AI 标签，避免多标签导致重复行）
 export async function getPhotosFromDB(): Promise<PhotoRecord[]> {
   const db = await getDB();
-  const rows = await db.select<any[]>(`
+  const rows = await db.select<PhotoRecord[]>(`
     SELECT p.*, t.label as aiTag, t.confidence
     FROM photos p
     LEFT JOIN tags t ON t.id = (
@@ -201,7 +201,7 @@ export async function deletePhotoFromDB(id: number): Promise<void> {
 export async function savePhotoTagToDB(photoId: number, label: string, confidence: number): Promise<void> {
   const db = await getDB();
   // 先检查该照片是否已经有标签，如果有则更新，没有则插入
-  const existing = await db.select<any[]>('SELECT id FROM tags WHERE photo_id = $1', [photoId]);
+  const existing = await db.select<{ id: number }[]>('SELECT id FROM tags WHERE photo_id = $1', [photoId]);
   if (existing.length > 0) {
     await db.execute(
       'UPDATE tags SET label = $1, confidence = $2 WHERE photo_id = $3',

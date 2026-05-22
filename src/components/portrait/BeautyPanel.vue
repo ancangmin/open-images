@@ -53,6 +53,6 @@ const localParams = reactive<BeautyParams>({
 defineEmits<{ apply: [params: BeautyParams] }>();
 
 function reset(key: keyof BeautyParams) {
-  (localParams as any)[key] = 0;
+  localParams[key] = 0;
 }
 </script>

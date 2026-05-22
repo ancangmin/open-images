@@ -301,8 +301,9 @@ async function runAutoEvaluateAll() {
       `⚖️ 保留未标记 (3星/None): ${skipped} 张\n\n` +
       `（系统已自动持久化 SQLite 数据库。有缺陷的底片现在可以一键物理彻底粉碎！）`
     );
-  } catch (err: any) {
-    alert(`🚨 智能评估挑选时出错: ${err.message || err}`);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    alert(`🚨 智能评估挑选时出错: ${msg}`);
   } finally {
     isAiEvaluating.value = false;
     currentEvaluatingPhotoName.value = '';

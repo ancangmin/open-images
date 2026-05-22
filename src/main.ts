@@ -12,6 +12,7 @@ const router = createRouter({
     { path: "/gallery", name: "gallery", component: () => import("./views/GalleryView.vue") },
     { path: "/editor/:id?", name: "editor", component: () => import("./views/EditorView.vue") },
     { path: "/rating", name: "rating", component: () => import("./views/RatingView.vue") },
+    { path: "/models", name: "models", component: () => import("./views/ModelManagerView.vue") },
   ],
 });
 

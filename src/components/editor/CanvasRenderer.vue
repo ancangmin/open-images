@@ -403,7 +403,7 @@ function render() {
 }
 
 let lastReadTime = 0;
-let readTimeoutId: any = null;
+let readTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
 function scheduleReadPixels() {
   const now = performance.now();

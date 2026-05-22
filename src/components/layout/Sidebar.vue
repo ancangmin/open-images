@@ -19,6 +19,10 @@
         <span class="nav-icon">⭐</span>
         <span class="nav-label">智能评级挑选</span>
       </li>
+      <li :class="{ active: isActive('models') }" @click="$router.push('/models')">
+        <span class="nav-icon">🧠</span>
+        <span class="nav-label">AI 模型管理</span>
+      </li>
     </ul>
 
     <!-- 配方列表 -->

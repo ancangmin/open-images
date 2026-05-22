@@ -1,5 +1,6 @@
 import * as ort from 'onnxruntime-web';
 import { AI } from './constants';
+import { isModelCached, getModelAssetUrl } from './modelManager';
 
 // 如果没有模型文件，我们使用模拟返回，以免应用崩溃
 let session: ort.InferenceSession | null = null;
@@ -17,18 +18,40 @@ const INPUT_OFFSET_G = INPUT_AREA;           // offset for G channel = 50176
 const INPUT_OFFSET_B = INPUT_AREA * 2;       // offset for B channel = 100352
 
 export async function initAIModel() {
-  if (session || modelLoadFailed) return;
+  if (session) return;
   try {
     ort.env.wasm.numThreads = AI.ONNX_DEFAULT_THREADS || navigator.hardwareConcurrency || 4;
-    session = await ort.InferenceSession.create('/models/mobilenet.onnx');
-    isSimulationMode = false;
-    modelLoadFailed = false;
-    console.log('✅ 本地 ONNX AI 模型加载成功');
+    
+    // 优先从本地缓存路径加载模型
+    const cached = await isModelCached('mobilenetv2');
+    if (cached) {
+      const assetUrl = await getModelAssetUrl('mobilenetv2');
+      console.log(`[AI] 检测到本地已缓存 MobileNetV2 模型，路径: ${assetUrl}`);
+      session = await ort.InferenceSession.create(assetUrl);
+      isSimulationMode = false;
+      modelLoadFailed = false;
+      console.log('✅ 本地缓存 ONNX AI 分类模型加载成功');
+      return;
+    }
+
+    // 备用路径：尝试加载打包自带的 public/models/mobilenet.onnx 
+    try {
+      console.log('[AI] 尝试加载默认自带模型: /models/mobilenet.onnx');
+      session = await ort.InferenceSession.create('/models/mobilenet.onnx');
+      isSimulationMode = false;
+      modelLoadFailed = false;
+      console.log('✅ 默认自带 ONNX AI 分类模型加载成功');
+      return;
+    } catch {
+      // 说明打包文件也不存在，退回到模拟模式
+    }
+
+    throw new Error('未找到任何本地模型文件');
   } catch (e) {
     console.warn(
-      '⚠️ 未检测到本地模型文件 /models/mobilenet.onnx。\n' +
+      '⚠️ 未检测到本地 MobileNetV2 分类模型文件。\n' +
       '将自动启用"离线模拟预测"模式（基于图像特征估算，非真实神经网络推理）。\n' +
-      '如需在本地运行真实 AI 分类，请下载 ONNX MobileNetV2 模型并保存到项目的 public/models/mobilenet.onnx',
+      '如需在本地运行真实 AI 分类，请点击“AI 模型管理”一键下载激活。',
       e
     );
     isSimulationMode = true;
@@ -102,6 +125,10 @@ export async function classifyImage(imageSrc: string): Promise<ClassificationRes
         const confidence = Math.exp(maxVal) / sumExp || 0.95;
 
         const realLabel = getLabelByClassId(maxIndex);
+
+        // 销毁 canvas 和 ImageData 引用帮助 GC
+        canvas.width = 0;
+        canvas.height = 0;
 
         resolve({ label: realLabel, confidence });
       } catch (err) {
