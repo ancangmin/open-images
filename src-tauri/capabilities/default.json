@@ -10,6 +10,39 @@
     "opener:default",
     "dialog:default",
     "fs:default",
-    "sql:default"
+    "sql:default",
+    "sql:allow-execute",
+    "sql:allow-select",
+    {
+      "identifier": "fs:allow-read-dir",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-stat",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        { "path": "$APPDATA/**" },
+        { "path": "$HOME/Pictures/**" },
+        { "path": "$HOME/Desktop/**" },
+        { "path": "$HOME/Documents/**" },
+        { "path": "$TEMP/**" }
+      ]
+    }
   ]
 }

@@ -40,3 +40,8 @@ src-tauri/gen/
 # OS files
 Thumbs.db
 Desktop.ini
+
+# Custom ignores
+.claude/
+src-tauri/err.txt
+

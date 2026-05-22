@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "skills": {
+    "self-improving-agent": {
+      "name": "self-improving-agent",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=self-improving-agent",
+      "source": "community",
+      "version": "1.0.11",
+      "installedAt": "2026-05-19T14:52:46Z"
+    },
+    "find-skills": {
+      "name": "Find Skills",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=find-skills",
+      "source": "community",
+      "version": "0.1.0",
+      "installedAt": "2026-05-19T14:57:26Z"
+    },
+    "multi-search-engine": {
+      "name": "Multi Search Engine",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=multi-search-engine",
+      "source": "community",
+      "version": "2.1.3",
+      "installedAt": "2026-05-19T14:58:27Z"
+    },
+    "humanizer": {
+      "name": "Humanizer",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=humanizer",
+      "source": "community",
+      "version": "1.0.0",
+      "installedAt": "2026-05-19T15:13:16Z"
+    },
+    "excel-xlsx": {
+      "name": "Excel / XLSX",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=excel-xlsx",
+      "source": "community",
+      "version": "1.0.2",
+      "installedAt": "2026-05-19T15:16:38Z"
+    },
+    "word-docx": {
+      "name": "Word / DOCX",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=word-docx",
+      "source": "community",
+      "version": "1.0.2",
+      "installedAt": "2026-05-19T16:40:19Z"
+    },
+    "nano-banana-pro": {
+      "name": "Nano Banana Pro",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=nano-banana-pro",
+      "source": "community",
+      "version": "1.0.1",
+      "installedAt": "2026-05-19T16:41:55Z"
+    },
+    "nano-pdf": {
+      "name": "Nano Pdf",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=nano-pdf",
+      "source": "community",
+      "version": "1.0.0",
+      "installedAt": "2026-05-19T16:42:35Z"
+    },
+    "obsidian": {
+      "name": "Obsidian",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=obsidian",
+      "source": "community",
+      "version": "1.0.0",
+      "installedAt": "2026-05-19T16:43:06Z"
+    },
+    "auto-updater": {
+      "name": "Auto-Updater Skill",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=auto-updater",
+      "source": "community",
+      "version": "1.0.0",
+      "installedAt": "2026-05-19T16:43:46Z"
+    },
+    "ui-ux-pro-max": {
+      "name": "UI/UX Pro Max",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=ui-ux-pro-max",
+      "source": "community",
+      "version": "0.1.0",
+      "installedAt": "2026-05-19T16:45:54Z"
+    },
+    "debug-pro": {
+      "name": "Debug Pro",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=debug-pro",
+      "source": "community",
+      "version": "1.0.0",
+      "installedAt": "2026-05-19T16:48:50Z"
+    },
+    "bug-investigation": {
+      "name": "Bug Investigation",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=bug-investigation",
+      "source": "community",
+      "version": "1.0.1",
+      "installedAt": "2026-05-19T16:49:11Z"
+    },
+    "bug-audit": {
+      "name": "Bug Audit",
+      "zip_url": "https://lightmake.site/api/v1/download?slug=bug-audit",
+      "source": "community",
+      "version": "1.1.0",
+      "installedAt": "2026-05-19T16:49:28Z"
+    }
+  }
+}

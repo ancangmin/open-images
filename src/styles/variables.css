@@ -1,0 +1,84 @@
+/* ============================================
+   智绘 (ZhiHui) 设计系统 — CSS 变量
+   暗黑极简专业工具 · 对标 Lightroom / Capture One
+   ============================================ */
+
+:root {
+  /* ── 背景层级 (黑曜石暗色主题) ── */
+  --bg-base:       hsl(220, 20%, 8%);    /* 最底层背景 */
+  --bg-surface:    hsl(220, 18%, 12%);   /* 卡片/面板背景 */
+  --bg-elevated:   hsl(220, 16%, 16%);   /* 悬浮层背景 */
+  --bg-overlay:    hsla(220, 20%, 6%, 0.8); /* 遮罩层 */
+
+  /* ── 文字层级 ── */
+  --text-primary:   hsl(0, 0%, 93%);     /* 主要文字 */
+  --text-secondary: hsl(0, 0%, 60%);     /* 次要文字 */
+  --text-disabled:  hsl(0, 0%, 40%);     /* 禁用文字 */
+
+  /* ── 品牌色 ── */
+  --accent-primary:  hsl(210, 100%, 56%); /* 主强调色-蓝 */
+  --accent-hover:    hsl(210, 100%, 64%); /* 悬停态 */
+  --accent-active:   hsl(210, 100%, 48%); /* 按下态 */
+  --accent-subtle:   hsla(210, 100%, 56%, 0.12); /* 弱强调背景 */
+
+  /* ── 语义色 ── */
+  --color-success:   hsl(142, 71%, 45%);
+  --color-warning:   hsl(38, 92%, 50%);
+  --color-error:     hsl(0, 84%, 60%);
+  --color-info:      hsl(210, 100%, 56%);
+
+  /* ── 边框 ── */
+  --border-default:  hsla(0, 0%, 100%, 0.08);
+  --border-hover:    hsla(0, 0%, 100%, 0.15);
+  --border-focus:    var(--accent-primary);
+
+  /* ── 毛玻璃 ── */
+  --glass-bg:        hsla(220, 18%, 12%, 0.7);
+  --glass-blur:      12px;
+  --glass-border:    hsla(0, 0%, 100%, 0.1);
+
+  /* ── 间距体系 (4px 基准) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ── 圆角体系 ── */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+
+  /* ── 阴影体系 ── */
+  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --elevation-2: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --elevation-3: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  /* ── 动效 ── */
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+
+  /* ── 字体 ── */
+  --font-ui: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* ── 兼容旧版变量 (过渡期保留) ── */
+  --bg-dark: var(--bg-base);
+  --bg-darker: hsl(220, 25%, 4%);
+  --panel-bg: var(--glass-bg);
+  --panel-solid: var(--bg-surface);
+  --text-color: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --text-dark: var(--text-disabled);
+  --accent-secondary: #a855f7;
+  --accent-color: #7c3aed;
+  --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  --border-color: var(--border-default);
+  --border-glow: rgba(99, 102, 241, 0.15);
+  --glass-shadow: var(--elevation-3);
+  --glow-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+}

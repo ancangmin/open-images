@@ -18,11 +18,20 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+
+# 阶段三：图像处理 + AI推理
+image = "0.25"
+imageproc = "0.24"
+blake3 = "1"
+rayon = "1.10"
+# ort = { version = "2", features = ["directml"] }  # 取消注释以启用GPU加速
+# rawoader = "0.37"  # 阶段四 RAW解码
+# notify = "6"       # 阶段四 文件监听
 

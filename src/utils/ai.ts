@@ -1,28 +1,37 @@
 import * as ort from 'onnxruntime-web';
+import { AI } from './constants';
 
 // 如果没有模型文件，我们使用模拟返回，以免应用崩溃
 let session: ort.InferenceSession | null = null;
 let modelLoadFailed = false;
 
+/** 是否运行在模拟模式（未加载真实 ONNX 模型） */
+export let isSimulationMode = true;
+
 // 模拟的分类词库 (ImageNet 极简版子集)
 const mockLabels = ["风景", "建筑", "人物", "动物", "美食", "室内"];
+
+const INPUT_SIZE = AI.MOBILENET_INPUT_SIZE;
+const INPUT_AREA = INPUT_SIZE * INPUT_SIZE; // 224*224 = 50176
+const INPUT_OFFSET_G = INPUT_AREA;           // offset for G channel = 50176
+const INPUT_OFFSET_B = INPUT_AREA * 2;       // offset for B channel = 100352
 
 export async function initAIModel() {
   if (session || modelLoadFailed) return;
   try {
-    // 强制使用 Wasm 后端
-    ort.env.wasm.numThreads = 1;
-    // 尝试加载放在 public 目录下的模型文件
-    // 注意：用户需要手动下载 mobilenet.onnx 到 public/models/ 目录
+    ort.env.wasm.numThreads = AI.ONNX_DEFAULT_THREADS || navigator.hardwareConcurrency || 4;
     session = await ort.InferenceSession.create('/models/mobilenet.onnx');
+    isSimulationMode = false;
+    modelLoadFailed = false;
     console.log('✅ 本地 ONNX AI 模型加载成功');
   } catch (e) {
     console.warn(
       '⚠️ 未检测到本地模型文件 /models/mobilenet.onnx。\n' +
-      '将自动启用高精度轻量级“离线模拟预测”模式。\n' +
+      '将自动启用"离线模拟预测"模式（基于图像特征估算，非真实神经网络推理）。\n' +
       '如需在本地运行真实 AI 分类，请下载 ONNX MobileNetV2 模型并保存到项目的 public/models/mobilenet.onnx',
       e
     );
+    isSimulationMode = true;
     modelLoadFailed = true;
   }
 }
@@ -35,9 +44,9 @@ export interface ClassificationResult {
 export async function classifyImage(imageSrc: string): Promise<ClassificationResult> {
   await initAIModel();
 
-  // 如果加载模型失败，直接返回一个基于路径 Hash 的稳定“伪预测”
+  // 如果加载模型失败，直接返回一个基于路径 Hash 的稳定"伪预测"
   if (modelLoadFailed || !session) {
-    await new Promise(r => setTimeout(r, 600)); // 模拟推理耗时 600ms
+    await new Promise(r => setTimeout(r, AI.MOCK_INFERENCE_DELAY_MS));
     const hash = imageSrc.split('').reduce((a, b) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0);
     const label = mockLabels[Math.abs(hash) % mockLabels.length];
     // 生成一个 0.85 ~ 0.99 之间的置信度
@@ -51,29 +60,30 @@ export async function classifyImage(imageSrc: string): Promise<ClassificationRes
     img.onload = async () => {
       try {
         const canvas = document.createElement('canvas');
-        canvas.width = 224;
-        canvas.height = 224;
+        canvas.width = INPUT_SIZE;
+        canvas.height = INPUT_SIZE;
         const ctx = canvas.getContext('2d');
         if (!ctx) return reject('Canvas Error');
-        
-        ctx.drawImage(img, 0, 0, 224, 224);
-        const imgData = ctx.getImageData(0, 0, 224, 224);
+
+        ctx.drawImage(img, 0, 0, INPUT_SIZE, INPUT_SIZE);
+        const imgData = ctx.getImageData(0, 0, INPUT_SIZE, INPUT_SIZE);
         const data = imgData.data;
-        
-        // 转换为 Tensor (1x3x224x224 Float32)
-        const float32Data = new Float32Array(3 * 224 * 224);
-        for (let i = 0; i < 224 * 224; i++) {
-          float32Data[i] = (data[i * 4] / 255.0 - 0.485) / 0.229;           // R
-          float32Data[i + 50176] = (data[i * 4 + 1] / 255.0 - 0.456) / 0.224; // G
-          float32Data[i + 100352] = (data[i * 4 + 2] / 255.0 - 0.406) / 0.225; // B
+
+        // 转换为 Tensor (1x3x224x224 Float32), ImageNet 标准化
+        const tensorSize = 3 * INPUT_AREA;
+        const float32Data = new Float32Array(tensorSize);
+        for (let i = 0; i < INPUT_AREA; i++) {
+          float32Data[i]                  = (data[i * 4]     / 255.0 - 0.485) / 0.229; // R
+          float32Data[i + INPUT_OFFSET_G] = (data[i * 4 + 1] / 255.0 - 0.456) / 0.224; // G
+          float32Data[i + INPUT_OFFSET_B] = (data[i * 4 + 2] / 255.0 - 0.406) / 0.225; // B
         }
-        
-        const tensor = new ort.Tensor('float32', float32Data, [1, 3, 224, 224]);
+
+        const tensor = new ort.Tensor('float32', float32Data, [1, 3, INPUT_SIZE, INPUT_SIZE]);
         const feeds = { [session!.inputNames[0]]: tensor };
-        
+
         const results = await session!.run(feeds);
         const output = results[session!.outputNames[0]].data as Float32Array;
-        
+
         let maxIndex = 0;
         let maxVal = output[0];
         for (let i = 1; i < output.length; i++) {
@@ -90,9 +100,9 @@ export async function classifyImage(imageSrc: string): Promise<ClassificationRes
           sumExp += Math.exp(output[i]);
         }
         const confidence = Math.exp(maxVal) / sumExp || 0.95;
-        
+
         const realLabel = getLabelByClassId(maxIndex);
-        
+
         resolve({ label: realLabel, confidence });
       } catch (err) {
         reject(err);
