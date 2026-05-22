@@ -77,6 +77,8 @@ export function useBatchProcess() {
 
   /**
    * 批量导出选中图片（使用 Canvas 离屏渲染）
+   * 注意：此方法导出原始图片，不应用编辑器滤镜参数。
+   * 如需带滤镜导出，请使用编辑器中的"导出图片"功能。
    */
   async function batchExport(
     images: ImageFile[],

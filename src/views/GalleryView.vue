@@ -5,7 +5,7 @@
         v-if="galleryStore.images.length > 0"
         class="btn btn-primary"
         :disabled="galleryStore.isAITagging"
-        @click="galleryStore.runAITagging()"
+        @click="handleAITaggingClick()"
       >
         <span>{{ galleryStore.isAITagging ? '⚡ AI 识别中...' : '🧠 AI 智能分类' }}</span>
       </button>
@@ -241,6 +241,30 @@ const finalFilteredImages = computed(() => {
 
   return list;
 });
+
+function handleAITaggingClick() {
+  const classifiedCount = galleryStore.images.filter(img => img.aiTag && img.aiTag !== '无法识别' && img.aiTag !== '未分类').length;
+  
+  if (classifiedCount > 0) {
+    const choice = confirm(
+      `🧠 AI 智能再次分类 🧠\n\n` +
+      `系统检测到相册中已有 ${classifiedCount} 张照片完成了 AI 场景分类。\n` +
+      `请选择分类模式：\n\n` +
+      `【确定】重新扫描全量照片（覆盖所有已有分类标签）\n` +
+      `【取消】仅补充识别其余未分类的照片`
+    );
+    if (choice) {
+      // 重新分类全部照片
+      galleryStore.runAITagging(true);
+    } else {
+      // 仅扫描增量
+      galleryStore.runAITagging(false);
+    }
+  } else {
+    // 之前没有任何分类过的图片，直接增量跑
+    galleryStore.runAITagging(false);
+  }
+}
 
 onMounted(async () => {
   await galleryStore.loadPhotos();

@@ -29,7 +29,6 @@ export function applyFiltersToImageData(
   const len = data.length;
   const f = normalizeFilters(filters);
   const cx = width / 2, cy = height / 2;
-  const maxDist = Math.sqrt(cx * cx + cy * cy);
 
   for (let i = 0; i < len; i += 4) {
     let r = data[i];

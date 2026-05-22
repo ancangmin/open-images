@@ -26,6 +26,10 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
 
+# 日志
+log = "0.4"
+env_logger = "0.11"
+
 # 阶段三：图像处理 + AI推理
 image = "0.25"
 imageproc = "0.24"

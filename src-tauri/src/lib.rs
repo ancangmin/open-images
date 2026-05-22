@@ -1,3 +1,4 @@
+use log::{info, warn, error};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -28,6 +29,7 @@ pub struct ExportConfig {
 
 #[tauri::command]
 fn greet(name: &str) -> String {
+    info!("greet called with name: {}", name);
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
@@ -36,14 +38,22 @@ fn greet(name: &str) -> String {
 fn read_image_metadata(path: &str) -> Result<ImageMetadata, String> {
     use std::path::Path;
 
+    info!("read_image_metadata: {}", path);
+
     let file_path = Path::new(path);
     let metadata = std::fs::metadata(file_path)
-        .map_err(|e| format!("无法读取文件: {}", e))?;
+        .map_err(|e| {
+            error!("无法读取文件 '{}': {}", path, e);
+            format!("无法读取文件: {}", e)
+        })?;
 
     let file_size = metadata.len();
 
     let img = image::open(path)
-        .map_err(|e| format!("无法解码图片 (文件可能已损坏或格式不支持): {}", e))?;
+        .map_err(|e| {
+            error!("无法解码图片 '{}': {}", path, e);
+            format!("无法解码图片 (文件可能已损坏或格式不支持): {}", e)
+        })?;
 
     let (w, h) = (img.width(), img.height());
     let fmt = match img.color() {
@@ -70,6 +80,8 @@ fn read_image_metadata(path: &str) -> Result<ImageMetadata, String> {
 fn generate_thumbnail(input_path: &str, output_path: &str, max_side: u32) -> Result<ThumbnailResult, String> {
     use image::imageops::FilterType;
     use std::path::Path;
+
+    info!("generate_thumbnail: {} -> {} (max_side={})", input_path, output_path, max_side);
 
     let img = image::open(input_path).map_err(|e| format!("无法打开图片: {}", e))?;
 
@@ -104,6 +116,8 @@ fn export_images(
 ) -> Result<Vec<String>, String> {
     use image::imageops::FilterType;
     use std::path::Path;
+
+    info!("export_images: {} files to {} (format={})", input_paths.len(), output_dir, config.format);
 
     let out_dir = Path::new(&output_dir);
     std::fs::create_dir_all(out_dir).map_err(|e| format!("创建输出目录失败: {}", e))?;
@@ -145,7 +159,8 @@ fn delete_photo_file(path: &str) -> Result<(), String> {
     use std::fs;
     use std::path::Path;
 
-    // 1. 规范化 Windows 路径分隔符，提高系统容错率
+    warn!("delete_photo_file: 正在物理删除 {}", path);
+
     let clean_path = path.replace('/', "\\");
     let file_path = Path::new(&clean_path);
 
@@ -165,12 +180,14 @@ fn delete_photo_file(path: &str) -> Result<(), String> {
         }
 
         fs::remove_file(file_path).map_err(|e| format!("物理删除文件失败 (文件可能被系统占用): {}", e))?;
+        info!("delete_photo_file: 已成功删除 {}", clean_path);
     }
     Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    info!("智绘 (ZhiHui) v{} 正在启动...", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()
         .plugin(tauri_plugin_sql::Builder::new().build())
         .plugin(tauri_plugin_fs::init())

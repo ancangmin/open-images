@@ -46,8 +46,6 @@ export const useGalleryStore = defineStore('gallery', () => {
     try {
       const photos = await getPhotosFromDB();
       images.value = photos.map(p => {
-        const cleanPath = p.path.replace(/\//g, '\\');
-        
         let qualityIssues: string[] = [];
         if (p.quality_issues) {
           try {
@@ -59,7 +57,7 @@ export const useGalleryStore = defineStore('gallery', () => {
 
         return {
           ...p,
-          src: convertFileSrc(cleanPath),
+          src: convertFileSrc(p.path),
           rating: p.rating ?? 0,
           flag: (p.flag as any) ?? 'none',
           qualityIssues,
@@ -90,7 +88,7 @@ export const useGalleryStore = defineStore('gallery', () => {
       let count = 0;
       for (const entry of entries) {
         if (entry.isFile && validExt.some(ext => entry.name?.toLowerCase().endsWith(ext))) {
-          const fullPath = `${folderPath}/${entry.name}`.replace(/\\/g, '/');
+          const fullPath = `${folderPath}/${entry.name}`;
           await savePhotoToDB(fullPath, entry.name || 'unknown');
           count++;
         }
@@ -112,12 +110,15 @@ export const useGalleryStore = defineStore('gallery', () => {
     await loadPhotos();
   }
 
-  async function runAITagging() {
-    const unclassified = images.value.filter(img => !img.aiTag || img.aiTag === '无法识别');
-    if (unclassified.length === 0) return;
+  async function runAITagging(forceAll = false) {
+    const targetPhotos = forceAll 
+      ? images.value 
+      : images.value.filter(img => !img.aiTag || img.aiTag === '无法识别');
+
+    if (targetPhotos.length === 0) return;
     isAITagging.value = true;
-    aiProgress.value = { current: 0, total: unclassified.length };
-    for (const img of unclassified) {
+    aiProgress.value = { current: 0, total: targetPhotos.length };
+    for (const img of targetPhotos) {
       try {
         const result = await classifyImage(img.src);
         await savePhotoTagToDB(img.id, result.label, result.confidence);
